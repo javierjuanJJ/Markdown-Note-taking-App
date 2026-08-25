@@ -31,3 +31,32 @@ export async function createNote(req, res) {
     return res.status(500).json({ error: "Internal server error" });
   }
 }
+
+export async function getList(req, res) {
+  try {
+    const limit = Number.parseInt(req.query.limit, 10) || 10;
+    const offset = Number.parseInt(req.query.offset, 10) || 0;
+    const text = req.query.text || "";
+
+    const allNotes = await NoteModel.getAll();
+
+    let filteredNotes = allNotes;
+    if (text) {
+      const searchLower = text.toLowerCase();
+      filteredNotes = allNotes.filter(
+        (note) =>
+          note.title.toLowerCase().includes(searchLower) ||
+          note.content.toLowerCase().includes(searchLower)
+      );
+    }
+
+    const total = filteredNotes.length;
+    const pages = Math.ceil(total / limit);
+    const page = Math.floor(offset / limit) + 1;
+    const notes = filteredNotes.slice(offset, offset + limit);
+
+    return res.json({ notes, total, page, pages, limit, offset });
+  } catch (error) {
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
