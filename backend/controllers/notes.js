@@ -1,58 +1,57 @@
 import { randomUUID } from "node:crypto";
 import { marked } from "marked";
+import { unified } from "unified";
+import { VFile } from "vfile";
+import remarkParse from "remark-parse";
+import remarkRetext from "remark-retext";
+import retextEnglish from "retext-english";
+import retextRepeatedWords from "retext-repeated-words";
+import retextSpell from "retext-spell";
+import dictionaryEn from "dictionary-en";
 import { createNoteSchema, checkGrammarSchema } from "../schemas/notes.js";
 import { NoteModel } from "../models/note.js";
 
-const COMMON_MISSPELLINGS = new Map([
-  ["teh", "the"],
-  ["recieve", "receive"],
-  ["seperate", "separate"],
-  ["occured", "occurred"],
-  ["definately", "definitely"],
-  ["untill", "until"],
-  ["wich", "which"],
-  ["becuase", "because"],
-  ["accomodate", "accommodate"],
-  ["existance", "existence"],
-]);
+const grammarProcessor = unified()
+  .use(remarkParse)
+  .use(
+    remarkRetext,
+    unified()
+      .use(retextEnglish)
+      .use(retextRepeatedWords)
+      .use(retextSpell, { dictionary: dictionaryEn })
+  );
 
-function findGrammarIssues(text) {
+export async function findGrammarIssues(text) {
   const issues = [];
+
+  const file = new VFile(text);
+  const tree = grammarProcessor.parse(file);
+  await grammarProcessor.run(tree, file);
+
+  for (const message of file.messages) {
+    issues.push({
+      type: message.source === "retext-spell" ? "spelling" : "repeated-word",
+      rule: message.ruleId,
+      message: message.reason,
+      position: message.place?.start?.offset ?? null,
+      suggestion: Array.isArray(message.expected) ? message.expected[0] : undefined,
+    });
+  }
 
   if (text.trim() && /^[a-z]/.test(text.trim())) {
     issues.push({
       type: "capitalization",
+      rule: "sentence-case",
       message: "Text should start with a capital letter",
       position: 0,
       suggestion: text.trim()[0].toUpperCase() + text.trim().slice(1),
     });
   }
 
-  for (const match of text.matchAll(/\b(\w+)\s+\1\b/gi)) {
-    issues.push({
-      type: "repeated-word",
-      message: `Repeated word: "${match[1]}"`,
-      position: match.index,
-      suggestion: match[1],
-    });
-  }
-
-  for (const [misspelling, correction] of COMMON_MISSPELLINGS) {
-    const regex = new RegExp(`\\b${misspelling}\\b`, "gi");
-    for (const match of text.matchAll(regex)) {
-      issues.push({
-        type: "spelling",
-        message: `Possible misspelling: "${match[0]}"`,
-        position: match.index,
-        suggestion: correction,
-      });
-    }
-  }
-
-  const doubleSpace = /\S {2,}\S/g;
-  for (const match of text.matchAll(doubleSpace)) {
+  for (const match of text.matchAll(/\S {2,}\S/g)) {
     issues.push({
       type: "whitespace",
+      rule: "double-space",
       message: "Multiple consecutive spaces detected",
       position: match.index,
       suggestion: match[0].replace(/ {2,}/g, " "),
@@ -144,7 +143,7 @@ export async function checkGrammar(req, res) {
       content = note.content;
     }
 
-    const issues = findGrammarIssues(content);
+    const issues = await findGrammarIssues(content);
     return res.json({ text: content, issuesCount: issues.length, issues });
   } catch (error) {
     return res.status(500).json({ error: "Internal server error" });

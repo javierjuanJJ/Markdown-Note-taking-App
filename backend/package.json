@@ -8,8 +8,15 @@
     "test": "NODE_ENV=test NOTES_PATH=./notes.test.json node --test"
   },
   "dependencies": {
+    "dictionary-en": "^4.0.0",
     "express": "^5.0.0",
-    "zod": "^3.23.8",
-    "marked": "^11.0.0"
+    "marked": "^11.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-retext": "^6.0.1",
+    "retext-english": "^5.0.0",
+    "retext-repeated-words": "^5.0.0",
+    "retext-spell": "^6.1.0",
+    "unified": "^11.0.5",
+    "zod": "^3.23.8"
   }
 }
