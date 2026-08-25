@@ -1,0 +1,14 @@
+{
+  "name": "markdown-note-taking-app",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "backend/app.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.0.0",
+    "zod": "^3.23.8",
+    "marked": "^11.0.0"
+  }
+}

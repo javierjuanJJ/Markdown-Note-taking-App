@@ -1,0 +1,25 @@
+# Tech Stack
+
+- **Lenguaje:** JavaScript ES Modules (`"type": "module"` en `package.json`).
+- **Framework / Runtime:** Node.js v22 + Express 5.
+- **Base de datos:** Archivo JSON local (`notes.json`) para persistencia estática simulada.
+- **Validación de esquemas:** Zod (para validar las notas y sus entradas).
+- **Procesamiento Markdown & Gramática:** `marked` (conversión a HTML) y `retext` / `nspell` (verificación gramatical).
+- **Tests:** Runner nativo de Node.js (`node:test`).
+- **Estructura de la API:**
+  - `app.js`
+  - `config.js`
+  - `schemas/notes.js`
+  - `models/note.js`
+  - `controllers/notes.js`
+  - `routes/notes.js`
+  - `middlewares/cors.js`
+  - `app.test.js`
+- **Convenciones:**
+  - CamelCase para variables y funciones.
+  - Middlewares de Zod que muten el `req.body` con los datos transformados (`result.data`).
+  - Validaciones explícitas de errores HTTP (400, 404, 500).
+- **Límites Duros:**
+  - No usar frameworks monolíticos adicionales fuera de Express.
+  - Prohibido usar funciones async o `.run()` en `app.js`.
+  - No modificar directamente `notes.json` sin usar la capa `models/note.js`.
