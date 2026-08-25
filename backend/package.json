@@ -4,7 +4,8 @@
   "type": "module",
   "main": "backend/app.js",
   "scripts": {
-    "test": "node --test"
+    "start": "node app.js",
+    "test": "NODE_ENV=test NOTES_PATH=./notes.test.json node --test"
   },
   "dependencies": {
     "express": "^5.0.0",

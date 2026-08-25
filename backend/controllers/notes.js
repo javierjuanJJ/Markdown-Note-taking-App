@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { marked } from "marked";
 import { createNoteSchema, checkGrammarSchema } from "../schemas/notes.js";
 import { NoteModel } from "../models/note.js";
 
@@ -147,5 +148,28 @@ export async function checkGrammar(req, res) {
     return res.json({ text: content, issuesCount: issues.length, issues });
   } catch (error) {
     return res.status(500).json({ error: "Internal server error" });
+  }
+}
+
+export async function renderNoteHtml(req, res) {
+  const { id } = req.params;
+
+  try {
+    const note = await NoteModel.getById(id);
+
+    if (!note) {
+      return res.status(404).json({ error: "Note not found" });
+    }
+
+    const html = marked.parse(note.content);
+
+    return res.json({
+      id: note.id,
+      title: note.title,
+      html,
+      createdAt: note.createdAt,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: "Error rendering markdown" });
   }
 }
