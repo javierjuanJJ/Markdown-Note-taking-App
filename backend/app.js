@@ -14,8 +14,9 @@ app.get("/_health", (req, res) => {
 });
 
 if (!process.env.NODE_ENV) {
-  app.listen(config.port, () => {
-    console.log(`Markdown Note-taking App listening on port ${config.port}`);
+  const { port } = config();
+  app.listen(port, () => {
+    console.log(`Markdown Note-taking App listening on port ${port}`);
   });
 }
 
